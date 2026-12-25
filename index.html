@@ -18,6 +18,8 @@ button{font-family:inherit;font-size:18px;font-weight:700;line-height:1.2;min-he
 button.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1{font-size:clamp(24px,8.7vw,52px);white-space:nowrap}
+#pre{font-size:15px;font-weight:700;line-height:1.2;margin:0 0 6px}
 #in{font-size:13px;line-height:1.2;margin:-4px 0 12px}
 #crowd{display:block;width:100%;height:auto;margin:6px 0 0}
 fieldset{border:0;padding:0;margin:20px 0 0}
@@ -58,6 +60,7 @@ button:disabled{opacity:.55;cursor:default}
 <body>
 <main>
 <section id="setup">
+<p id="pre">Wer blendet auf dem Forsthof?</p>
 <h1>Wer ist der Imposter?</h1>
 <p id="in">oder die Imposterin</p>
 <p>Handy herumreichen, Wort merken, nichts verraten.</p>
