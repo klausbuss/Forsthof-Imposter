@@ -39,9 +39,9 @@ label.c input{width:24px;height:24px;accent-color:var(--red);flex:none}
 #num input:disabled+span{opacity:.4}
 #num p{grid-column:1/-1;margin:0}
 #cat .wide{grid-column:1/-1}
-#own label{font-weight:700;margin:6px 0 4px}
-#own input{position:static;opacity:1;height:auto;cursor:text;font:inherit;min-height:50px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink)}
-#own p{margin:10px 0 0}
+#own label,#sug label{font-weight:700;margin:6px 0 4px}
+#own input,#sug input{position:static;opacity:1;height:auto;cursor:text;font:inherit;min-height:50px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink)}
+#own p,#sug p{margin:10px 0 0}
 #saved{display:flex;flex-wrap:wrap;gap:8px}
 #saved button{width:auto;max-width:100%;min-height:44px;padding:8px 14px;font-size:16px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);margin-top:8px;overflow-wrap:anywhere}
 button:disabled{opacity:.55;cursor:default}
@@ -65,7 +65,16 @@ button:disabled{opacity:.55;cursor:default}
 <label><input type="radio" name="cat" id="k1"><span>Kultur<small></small></span></label>
 <label><input type="radio" name="cat" id="k0"><span>Politik<small></small></span></label>
 <label><input type="radio" name="cat" id="k2"><span>Zeitgenössische Themen<small></small></span></label>
+<label><input type="radio" name="cat" id="k5"><span>Zufall<small></small></span></label>
+<label><input type="radio" name="cat" id="k6"><span>Eigene Vorschläge<small></small></span></label>
 <label class="wide" hidden><input type="radio" name="cat" id="k4"><span>Frei wählbar<small></small></span></label>
+<div class="wide" id="sug" hidden>
+<label for="sword">Euer Vorschlag</label>
+<input id="sword" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Ein Hauptwort, z. B. Gartenzaun">
+<button class="alt" id="add">Hinzufügen</button>
+<p id="smsg" role="status">Reicht das Handy herum. Jeder trägt verdeckt ein oder mehrere Wörter ein, angezeigt wird nur die Anzahl.</p>
+<div class="row"><button class="alt" id="pop">Letzten entfernen</button><button class="alt" id="clear">Alle löschen</button></div>
+</div>
 <div class="wide" id="own" hidden>
 <label for="topic">Euer Thema</label>
 <input id="topic" maxlength="60" autocomplete="off" placeholder="z. B. Sport oder Bildung">
@@ -81,6 +90,7 @@ button:disabled{opacity:.55;cursor:default}
 <fieldset><legend>Wer spielt mit?</legend>
 <div id="names"></div>
 <div class="row"><button class="alt" id="less">Eine Person weniger</button><button class="alt" id="more">Eine Person mehr</button></div>
+<button class="alt" id="nreset">Namen zurücksetzen</button>
 </fieldset>
 <fieldset id="num"><legend>Wie viele Imposter?</legend>
 <label><input type="radio" name="num" id="n1"><span>1</span></label>
@@ -128,18 +138,21 @@ const W=[
 [["Bauhaus","Form"],["Krautrock","Klang"],["Neue Deutsche Welle","Achtzigerjahre"],["Expressionismus","Gefühl"],["Romantik","Sehnsucht"],["Sturm und Drang","Jugend"],["Dadaismus","Unsinn"],["Berghain","Einlass"],["Loveparade","Menge"],["Documenta","Ausstellung"],["Berlinale","Teppich"],["Regietheater","Bühne"],["Volksbühne","Bühne"],["Dreigroschenoper","Musik"],["Tatort","Sonntag"],["Bayreuther Festspiele","Warteliste"],["Elbphilharmonie","Kosten"],["Humboldt Forum","Wiederaufbau"],["Raubkunst","Rückgabe"],["Heimatfilm","Berge"],["Poetry Slam","Wettbewerb"],["Deutschrap","Sprache"],["Schlager","Mitsingen"],["Kabarett","Spott"],["Feuilleton","Lesen"],["Trümmerliteratur","Nachkriegszeit"],["Wacken","Schlamm"],["Subkultur","Nische"],["Weimarer Klassik","Dichter"],["Biedermeier","Rückzug"],["Jugendstil","Ornament"],["Blauer Reiter","Farbe"],["Neue Sachlichkeit","Nüchternheit"],["Impressionismus","Licht"],["Fluxus","Aktion"],["Fettecke","Material"],["Verhüllter Reichstag","Stoff"],["Streetart","Wand"],["Stolpersteine","Gehweg"],["Museumsinsel","Fluss"],["Pergamonaltar","Antike"],["Nofretete","Profil"],["Himmelsscheibe von Nebra","Fund"],["Kölner Dom","Türme"],["Schloss Neuschwanstein","Märchen"],["Semperoper","Ball"],["Fernsehturm","Aussicht"],["Plattenbau","Fassade"],["Brutalismus","Beton"],["Fachwerk","Holz"],["Frankfurter Küche","Funktion"],["Faust","Pakt"],["Nathan der Weise","Toleranz"],["Die Blechtrommel","Lärm"],["Der Vorleser","Geheimnis"],["Im Westen nichts Neues","Front"],["Grimms Märchen","Wald"],["Struwwelpeter","Erziehung"],["Max und Moritz","Streiche"],["Reclamheft","Gelb"],["Literarisches Quartett","Streit"],["Frankfurter Buchmesse","Hallen"],["Gruppe 47","Treffen"],["Episches Theater","Distanz"],["Puppentheater","Fäden"],["Passionsspiele","Gelübde"],["Souffleuse","Flüstern"],["Stadttheater","Abonnement"],["Neunte Sinfonie","Chor"],["Weihnachtsoratorium","Dezember"],["Thomanerchor","Stimmen"],["Die Zauberflöte","Prüfung"],["Zwölftonmusik","Reihe"],["Minnesang","Verehrung"],["Hausmusik","Wohnzimmer"],["Blasmusik","Festzelt"],["Volkslied","Tradition"],["Liedermacher","Gitarre"],["Hamburger Schule","Indie"],["Techno","Nacht"],["Punk","Haltung"],["Rock am Ring","Zelt"],["Eurovision Song Contest","Punkte"],["Hitparade","Platzierung"],["Beat-Club","Fernsehen"],["Autorenkino","Handschrift"],["Metropolis","Zukunft"],["Nosferatu","Schatten"],["Der Himmel über Berlin","Engel"],["Das Boot","Enge"],["Good Bye, Lenin!","Täuschung"],["Lola rennt","Zeit"],["Das Leben der Anderen","Lauschen"],["Babylon Berlin","Zwanzigerjahre"],["Karl-May-Filme","Abenteuer"],["Programmkino","Sessel"],["Defa","Studio"],["Synchronsprecher","Stimme"],["Dinner for One","Wiederholung"],["Sandmännchen","Abend"]],
 [["Ostalgie","Erinnerung"],["Bioladen","Einkaufen"],["Schrebergarten","Regeln"],["Gentrifizierung","Nachbarschaft"],["Lastenrad","Transport"],["Bionade","Trinken"],["Waldorfschule","Erziehung"],["FKK","Freiheit"],["Veganismus","Verzicht"],["Work-Life-Balance","Ausgleich"],["Vier-Tage-Woche","Arbeit"],["Homeoffice","Arbeit"],["Cancel Culture","Empörung"],["Wokeness","Haltung"],["Gutmensch","Moral"],["Boomer","Alter"],["Eckkneipe","Feierabend"],["Dubai-Schokolade","Hype"],["Deutschlandticket","Unterwegs"],["Tempolimit","Freiheit"],["Kehrwoche","Ordnung"],["Mülltrennung","Ordnung"],["Kiezkultur","Nachbarschaft"],["Späti","Einkaufen"],["Sommermärchen","Gemeinschaft"],["Flugscham","Gewissen"],["Bio-Siegel","Vertrauen"],["Achtsamkeit","Ruhe"],["Vereinsmeierei","Gemeinschaft"],["Spießer","Lebensstil"],["Künstliche Intelligenz","Maschine"],["Deepfake","Täuschung"],["Fake News","Zweifel"],["Filterblase","Umgebung"],["Shitstorm","Welle"],["Influencer","Werbung"],["Doomscrolling","Daumen"],["Digital Detox","Pause"],["Handyverbot","Schule"],["Dating-App","Auswahl"],["Ghosting","Schweigen"],["Situationship","Schwebezustand"],["Patchworkfamilie","Zusammensetzen"],["Helikoptereltern","Kontrolle"],["Elternzeit","Auszeit"],["Kitaplatz","Warten"],["Generation Z","Erwartungen"],["Quiet Quitting","Engagement"],["Fachkräftemangel","Lücke"],["Burn-out","Erschöpfung"],["Videokonferenz","Kamera"],["Coworking","Schreibtisch"],["Digitale Nomaden","Laptop"],["Sabbatical","Auszeit"],["Start-up","Gründung"],["Bedingungsloses Grundeinkommen","Geschenk"],["Aktiensparen","Geduld"],["Kryptowährung","Schwankung"],["Bargeld","Scheine"],["Wohnungsnot","Suche"],["Tiny House","Größe"],["Mehrgenerationenhaus","Zusammenleben"],["Untermiete","Schlüssel"],["Landflucht","Umzug"],["Balkonkraftwerk","Stecker"],["Wärmepumpe","Keller"],["E-Auto","Laden"],["E-Scooter","Gehweg"],["Carsharing","Teilen"],["Fahrradstraße","Vorrang"],["Bahnverspätung","Geduld"],["Billigflieger","Handgepäck"],["Overtourism","Gedränge"],["Kreuzfahrt","Buffet"],["Vanlife","Unabhängigkeit"],["Waldbaden","Bäume"],["Hafermilch","Alternative"],["Containern","Nacht"],["Unverpackt-Laden","Gläser"],["Foodsharing","Reste"],["Matcha Latte","Farbe"],["Dönerpreis","Teuerung"],["Sauerteig","Geduld"],["Alkoholfreies Bier","Alternative"],["Intervallfasten","Uhrzeit"],["Secondhand","Vorbesitzer"],["Fast Fashion","Tempo"],["Dachgeschossausbau","Staub"],["Tattoo","Dauerhaft"],["Yogamatte","Rolle"],["Fitnessstudio","Vorsatz"],["Padel","Schläger"],["Pubquiz","Teamwork"],["Escape Room","Rätsel"],["Podcast","Ohren"],["True Crime","Spannung"],["Serienmarathon","Sofa"],["Sprachnachricht","Länge"],["Gruppenchat","Benachrichtigung"],["Selfie","Pose"]]
 ];
+// Zufall: beliebige Alltagsbegriffe, immer genau ein Hauptwort
+const Z=[["Leuchtturm","Küste"],["Regenschirm","Wetter"],["Kaffeemaschine","Morgen"],["Gartenzwerg","Vorgarten"],["Schaukelstuhl","Bewegung"],["Taschenlampe","Dunkelheit"],["Wäscheleine","Garten"],["Briefkasten","Post"],["Thermoskanne","Ausflug"],["Strandkorb","Urlaub"],["Zahnbürste","Badezimmer"],["Kühlschrank","Küche"],["Fahrradklingel","Geräusch"],["Luftmatratze","Sommer"],["Schneemann","Winter"],["Lagerfeuer","Wärme"],["Wecker","Morgen"],["Bügeleisen","Hitze"],["Kronleuchter","Decke"],["Hängematte","Entspannung"],["Teekanne","Heißgetränk"],["Koffer","Reise"],["Landkarte","Orientierung"],["Kompass","Richtung"],["Fernglas","Entfernung"],["Mikroskop","Labor"],["Schreibmaschine","Buchstaben"],["Radiergummi","Fehler"],["Lineal","Schule"],["Tafelkreide","Staub"],["Klavier","Tasten"],["Trompete","Atem"],["Schlagzeug","Rhythmus"],["Mundharmonika","Hosentasche"],["Igel","Stacheln"],["Eichhörnchen","Vorrat"],["Pinguin","Kälte"],["Giraffe","Höhe"],["Schildkröte","Langsamkeit"],["Papagei","Stimme"],["Maulwurf","Erde"],["Fledermaus","Dämmerung"],["Qualle","Meer"],["Ameise","Fleiß"],["Schmetterling","Verwandlung"],["Storch","Nest"],["Krokodil","Zähne"],["Kamel","Durst"],["Sonnenblume","Feld"],["Kaktus","Wüste"],["Pusteblume","Wind"],["Kastanie","Herbst"],["Brennnessel","Berührung"],["Fliegenpilz","Warnung"],["Tannenzapfen","Wald"],["Vulkan","Druck"],["Wasserfall","Rauschen"],["Gletscher","Eis"],["Regenbogen","Farben"],["Gewitter","Spannung"],["Nebel","Sicht"],["Insel","Umgebung"],["Wüste","Trockenheit"],["Ananas","Obst"],["Brezel","Form"],["Käsekuchen","Kaffeetafel"],["Spargel","Saison"],["Currywurst","Imbiss"],["Lakritz","Geschmack"],["Zwiebel","Tränen"],["Knoblauch","Atem"],["Honig","Süße"],["Senf","Schärfe"],["Pfannkuchen","Wenden"],["Marmelade","Frühstück"],["Popcorn","Kino"],["Eiswürfel","Glas"],["Feuerwehr","Einsatz"],["Hebamme","Anfang"],["Schornsteinfeger","Glück"],["Bäcker","Nachtarbeit"],["Zirkus","Manege"],["Riesenrad","Aussicht"],["Karussell","Kreis"],["Flohmarkt","Handeln"],["Schwimmbad","Chlor"],["Bibliothek","Ruhe"],["Friseur","Spiegel"],["Zahnarzt","Stuhl"],["Tankstelle","Halt"],["Fahrstuhl","Enge"],["Rolltreppe","Kaufhaus"],["Seilbahn","Berg"],["Schachbrett","Strategie"],["Puzzle","Teile"],["Jojo","Schnur"],["Drachen","Himmel"],["Schatzkarte","Suche"],["Geburtstagskerze","Wunsch"],["Hufeisen","Glück"]];
 const $=i=>document.getElementById(i);
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return Math.floor(a[0]/2**32*n)};
-let S={view:'setup',v:2,names:Array.from({length:8},(_,k)=>'Spieler '+(k+1)),cats:[1,1,1],hint:1,num:1,imps:[],free:0,topic:'',own:{},used:[],i:0,open:0,first:0,word:'',tip:'',left:300,shown:0},run=null,busy=false;
-const save=()=>{try{localStorage.setItem('imposter-de',JSON.stringify({v:2,names:S.names,cats:S.cats,hint:S.hint,num:S.num,free:S.free,topic:S.topic,own:S.own,used:S.used}))}catch(e){}};
+let S={view:'setup',v:2,names:Array.from({length:8},(_,k)=>'Spieler '+(k+1)),cats:[1,1,1],hint:1,num:1,imps:[],free:0,topic:'',own:{},sug:[],used:[],i:0,open:0,first:0,word:'',tip:'',left:300,shown:0},run=null,busy=false;
+const save=()=>{try{localStorage.setItem('imposter-de',JSON.stringify({v:2,names:S.names,cats:S.cats,hint:S.hint,num:S.num,free:S.free,topic:S.topic,own:S.own,sug:S.sug,used:S.used}))}catch(e){}};
 // aeltere gespeicherte Staende (leere Felder, mehrere Themen) uebernehmen
 const old=o=>{if(o.v===2)return o;const n=o.names||[];
   return {...o,v:2,names:(n.some(x=>x.trim())?n:Array(Math.max(8,n.length)).fill('')).map((x,k)=>x.trim()||'Spieler '+(k+1)),cats:(o.cats||[]).filter(Boolean).length===1?o.cats:[1,1,1]}};
 const key=()=>'t:'+S.topic.trim().toLowerCase(),mine=()=>S.own[key()]?.words||[];
-const cat=()=>S.free?4:S.cats.every(Boolean)?3:S.cats.findIndex(Boolean);
-const pool=()=>S.free?mine():W.flatMap((l,k)=>S.cats[k]?l:[]),free=()=>pool().filter(w=>!S.used.includes(w[0]));
-function rest(){[0,1,2,3,4].forEach(k=>{const l=k===4?mine():k===3?W.flat():W[k];$('k'+k).checked=k===cat();$('k'+k).nextElementSibling.querySelector('small').textContent=k===4&&!l.length?'Eigenes Thema eintragen, Claude wählt 100 Begriffe aus':(k===4?S.topic.trim()+': ':'')+'noch '+l.filter(w=>!S.used.includes(w[0])).length+' Begriffe'});
-  $('own').hidden=!S.free;$('fetch').textContent=mine().length?'Weitere 100 Begriffe auswählen':'100 Begriffe auswählen';
+const cat=()=>S.free?S.free===1?4:S.free:S.cats.every(Boolean)?3:S.cats.findIndex(Boolean);
+const list=k=>k===6?S.sug.map(w=>[w,'']):k===5?Z:k===4?mine():k===3?W.flat():W[k];
+const pool=()=>S.free?list(cat()):W.flatMap((l,k)=>S.cats[k]?l:[]),free=()=>pool().filter(w=>!S.used.includes(w[0]));
+function rest(){[0,1,2,3,4,5,6].forEach(k=>{const l=list(k);$('k'+k).checked=k===cat();$('k'+k).nextElementSibling.querySelector('small').textContent=k===6&&!l.length?'selbst eintragen':k===4&&!l.length?'Eigenes Thema eintragen, Claude wählt 100 Begriffe aus':(k===4?S.topic.trim()+': ':'')+'noch '+l.filter(w=>!S.used.includes(w[0])).length+' Begriffe'});
+  $('own').hidden=S.free!==1;$('sug').hidden=S.free!==6;$('pop').disabled=$('clear').disabled=!S.sug.length;$('fetch').textContent=mine().length?'Weitere 100 Begriffe auswählen':'100 Begriffe auswählen';
   $('fetch').disabled=$('go').disabled=$('topic').disabled=busy;
   $('saved').replaceChildren(...Object.entries(S.own).filter(([k])=>k!==key()).map(([,o])=>{const b=document.createElement('button');b.type='button';b.textContent=o.name;b.disabled=busy;b.onclick=()=>{S.topic=$('topic').value=o.name;$('msg').textContent='';save();rest()};return b}));
   $('rest').textContent='Gespielte und unbekannte Wörter kommen nicht wieder.';$('reset').hidden=!S.used.length}
@@ -166,7 +179,7 @@ function draw(){
     const c=$('card'),me=S.open&&S.imps.includes(S.i);c.className=me?'imp':'';c.replaceChildren();
     const add=(t,x)=>{const e=document.createElement(t);e.textContent=x;c.append(e)};
     if(!S.open)add('p','Nur '+nm(S.i)+' schaut jetzt aufs Display.');
-    else if(me){add('p','Psst.');add('b',S.imps.length>1?'Du bist ein Imposter':'Du bist der Imposter');if(S.imps.length>1)add('p','Ihr seid '+S.imps.length+'. Wer noch dazugehört, weißt du nicht.');add('p',S.hint?'Hinweis: '+S.tip:'Hör gut zu und bluffe.')}
+    else if(me){add('p','Psst.');add('b',S.imps.length>1?'Du bist ein Imposter':'Du bist der Imposter');if(S.imps.length>1)add('p','Ihr seid '+S.imps.length+'. Wer noch dazugehört, weißt du nicht.');add('p',S.hint&&S.tip?'Hinweis: '+S.tip:'Hör gut zu und bluffe.')}
     else{add('p','Das geheime Wort');add('b',S.word)}
     $('skip').hidden=!S.open||me;
     $('flip').textContent=!S.open?'Wort zeigen':S.i+1<S.names.length?'Verdecken und weitergeben':'Verdecken und loslegen';
@@ -195,9 +208,10 @@ async function pick(then){
   else{rest();say(why||'Zu diesem Thema kamen zu wenige Begriffe. Formuliert es etwas anders.')}
 }
 function start(fresh){
-  if(S.free&&!mine().length){S.view='setup';draw();pick(true);return}
+  if(S.free===6&&!S.sug.length){S.view='setup';draw();$('smsg').textContent='Tragt zuerst mindestens ein Wort ein.';$('sword').focus();return}
+  if(S.free===1&&!mine().length){S.view='setup';draw();pick(true);return}
   const f=free();
-  if(!f.length){stop();S.view='setup';draw();$('err').textContent='Alle Begriffe dieser Rubrik sind gespielt. Wählt eine andere Rubrik oder holt die gelöschten zurück.'+(S.free?' Oder lasst weitere 100 auswählen.':'');scrollTo(0,0);return}
+  if(!f.length){stop();S.view='setup';draw();$('err').textContent='Alle Begriffe dieser Rubrik sind gespielt. Wählt eine andere Rubrik oder holt die gelöschten zurück.'+(S.free===6?' Oder tragt neue Vorschläge ein.':S.free===1?' Oder lasst weitere 100 auswählen.':'');scrollTo(0,0);return}
   $('err').textContent='';
   [S.word,S.tip]=f[rnd(f.length)];S.used.push(S.word);S.fresh=fresh===true?1:0;
   const a=S.names.map((_,k)=>k);S.imps=Array.from({length:many()},()=>a.splice(rnd(a.length),1)[0]).sort((x,y)=>x-y);S.first=rnd(S.names.length);
@@ -211,7 +225,23 @@ $('more').onclick=()=>{S.names.push('Spieler '+(S.names.length+1));save();drawNa
 $('topic').oninput=e=>{S.topic=e.target.value;$('msg').textContent='';save();rest()};
 $('topic').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!mine().length)pick()}};
 $('fetch').onclick=()=>pick();
-[0,1,2,3,4].forEach(k=>$('k'+k).onchange=()=>{S.free=+(k===4);if(k<4)S.cats=[0,1,2].map(j=>+(k===3||j===k));$('err').textContent='';save();rest()});
+const say=t=>$('smsg').textContent=t;
+$('add').onclick=()=>{
+  let w=$('sword').value.trim();if(!w){say('Tragt ein Hauptwort ein.');return}
+  if(/\s/.test(w)){say('Bitte nur ein einziges Wort, ohne Leerzeichen.');return}
+  w=w[0].toUpperCase()+w.slice(1);
+  if(S.sug.some(x=>x.toLowerCase()===w.toLowerCase())){say('Dieses Wort ist schon dabei. Nehmt ein anderes.');return}
+  S.sug.push(w);S.used=S.used.filter(x=>x!==w);$('sword').value='';$('err').textContent='';save();rest();say('Gespeichert. Der Nächste kann eintragen.')};
+$('sword').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('add').click()}};
+$('pop').onclick=()=>{S.sug.pop();save();rest();say('Der letzte Vorschlag ist entfernt.')};
+let sure=0;
+$('clear').onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('clear').textContent='Alle löschen'},4000);$('clear').textContent='Wirklich löschen?';return}
+  clearTimeout(sure);sure=0;$('clear').textContent='Alle löschen';S.sug=[];save();rest();say('Alle Vorschläge sind gelöscht.')};
+let prev=null;
+const nl=()=>$('nreset').textContent=prev?'Rückgängig machen':'Namen zurücksetzen';
+$('nreset').onclick=()=>{if(prev){S.names=prev;prev=null}else{prev=S.names;S.names=prev.map((_,k)=>'Spieler '+(k+1))}save();drawNames();nl()};
+$('names').addEventListener('input',()=>{prev=null;nl()});for(const b of['less','more','go'])$(b).addEventListener('click',()=>{prev=null;nl()});
+[0,1,2,3,4,5,6].forEach(k=>$('k'+k).onchange=()=>{S.free=k===4?1:k>4?k:0;if(k<4)S.cats=[0,1,2].map(j=>+(k===3||j===k));$('err').textContent='';save();rest()});
 [1,2,3].forEach(k=>$('n'+k).onchange=()=>{S.num=k;save();drawNum()});
 $('hint').onchange=e=>{S.hint=+e.target.checked;save()};
 $('flip').onclick=()=>{if(!S.open)S.open=1;else{S.open=0;if(++S.i>=S.names.length)S.view='talk'}draw()};

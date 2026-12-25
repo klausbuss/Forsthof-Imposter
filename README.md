@@ -6,6 +6,8 @@ Ein Imposter Game mit eigenen Gestaltungsoptionen
 Ein Handy wird herumgereicht, 3 bis 14 Personen. Alle sehen dasselbe geheime Wort, nur die Imposter nicht.
 
 - 300 Begriffe aus Kultur, Politik und Zeitgenössischen Themen
+- 100 Zufallsbegriffe aus dem Alltag, immer ein einzelnes Hauptwort
+- eigene Vorschläge, verdeckt eingetragen
 - ein bis drei Imposter, Namen editierbar
 - gespielte Wörter kommen nicht wieder, unbekannte lassen sich ersetzen
 
