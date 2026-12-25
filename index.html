@@ -18,6 +18,7 @@ button{font-family:inherit;font-size:18px;font-weight:700;line-height:1.2;min-he
 button.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#in{font-size:13px;line-height:1.2;margin:-4px 0 12px}
 #crowd{display:block;width:100%;height:auto;margin:6px 0 0}
 fieldset{border:0;padding:0;margin:20px 0 0}
 legend{font-weight:700;font-size:20px;padding:0;margin-bottom:8px}
@@ -58,8 +59,9 @@ button:disabled{opacity:.55;cursor:default}
 <main>
 <section id="setup">
 <h1>Wer ist der Imposter?</h1>
+<p id="in">oder die Imposterin</p>
 <p>Handy herumreichen, Wort merken, nichts verraten.</p>
-<svg id="crowd" viewBox="0 0 560 210" role="img" aria-label="Figuren, eine davon trägt eine Maske"></svg>
+<svg id="crowd" viewBox="0 -70 560 280" role="img" aria-label="Figuren vor einem Tannenwald, eine davon trägt eine Maske"></svg>
 <fieldset id="cat"><legend>Welche Begriffe?</legend>
 <label><input type="radio" name="cat" id="k3"><span>Alles zusammen<small></small></span></label>
 <label><input type="radio" name="cat" id="k1"><span>Kultur<small></small></span></label>
@@ -151,7 +153,10 @@ function rest(){[0,1,2,3,4,5].forEach(k=>{const l=list(k);$('k'+k).checked=k===c
 const nm=k=>S.names[k].trim()||'Spieler '+(k+1);
 
 const cols=['#d92b3a','#2456c9','#fffdf5','#1b1420','#e8792b','#7a3fa0','#157a6e'],skin=['#f3c9a5','#8a5a3c','#f7d9bd','#c98d62','#f0bd95','#6d4530','#e9b48c'],hair=['#3a2418','#1b1420','#b9b3aa','#7a3b1d','#e6b64c','#1b1420','#8d8780'];
-$('crowd').innerHTML=cols.map((c,k)=>{const x=40+k*80,y=k%2?84:66,m=k===3;
+// Tannen: [x, Spitze, Breite, hinten]
+const tree=([x,y,w,far])=>{const h=210-y,c=far?'#8fa03a':'#1f5a3c',d=far?'#7f9034':'#174730',tier=(a,b,k)=>`<path d="M${x} ${y+h*a}Q${x+w*k*.45} ${y+h*(b-.1)} ${x+w*k} ${y+h*b}Q${x} ${y+h*(b+.05)} ${x-w*k} ${y+h*b}Q${x-w*k*.45} ${y+h*(b-.1)} ${x} ${y+h*a}Z" fill="${c}"/><path d="M${x} ${y+h*a}Q${x+w*k*.45} ${y+h*(b-.1)} ${x+w*k} ${y+h*b}Q${x+w*k*.5} ${y+h*(b+.025)} ${x} ${y+h*(b+.025)}Z" fill="${d}"/>`;
+  return `<rect x="${x-5}" y="${y+h*.8}" width="10" height="${h*.2}" fill="#5a3a22"/>`+tier(.42,.88,1)+tier(.2,.62,.76)+tier(0,.36,.5)};
+$('crowd').innerHTML=[[62,-20,44,1],[178,-34,46,1],[300,-22,44,1],[412,-36,46,1],[520,-18,44,1],[12,-48,50],[120,-58,50],[238,-50,48],[356,-64,52],[466,-54,50],[552,-44,48]].map(tree).join('')+cols.map((c,k)=>{const x=40+k*80,y=k%2?84:66,m=k===3;
 return `<g transform="translate(${x} ${y})"><path d="M-48 150V88Q-46 46 0 46T48 88V150Z" fill="${c}"/><path d="M12 47Q48 52 48 88V150H24Q30 90 12 47Z" fill="#000" opacity=".16"/><rect x="-10" y="26" width="20" height="28" rx="8" fill="${skin[k]}"/><ellipse cy="4" rx="28" ry="33" fill="${skin[k]}"/><path d="${k%3===1?'M-31 14Q-38 -40 0 -40T31 14Q26 -14 0 -16T-31 14Z':'M-29 0Q-34 -40 2 -38T29 0Q18 -18 -4 -18T-29 0Z'}" fill="${hair[k]}"/>${m?'<path d="M-30 -6Q0 -14 30 -6V8Q14 16 0 7Q-14 16 -30 8Z" fill="#d92b3a"/>':''}<g fill="${m?'#fff':'#1b1420'}"><circle cx="${m?-11:-8}" cy="2" r="${m?4.5:3}"/><circle cx="${m?11:12}" cy="2" r="${m?4.5:3}"/></g><path d="${m?'M-9 21Q4 28 12 17':'M-7 20Q2 24 10 20'}" fill="none" stroke="#1b1420" stroke-width="3" stroke-linecap="round"/></g>`}).join('');
 
 // Imposter bleiben immer in der Minderheit
