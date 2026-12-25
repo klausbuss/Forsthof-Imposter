@@ -46,6 +46,10 @@ label.c input{width:24px;height:24px;accent-color:var(--red);flex:none}
 #own input{position:static;opacity:1;height:auto;cursor:text;font:inherit;min-height:50px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink)}
 #own p{margin:10px 0 0}
 #saved{display:flex;flex-wrap:wrap;gap:8px}
+#saved div{display:flex;max-width:100%}
+#saved div button:first-child{border-radius:12px 0 0 12px}
+#saved div button+button{border-radius:0 12px 12px 0;border-left:0;flex:none;width:44px;padding:0}
+#saved [aria-pressed=true]{background:var(--red);color:#fff}
 #saved button{width:auto;max-width:100%;min-height:44px;padding:8px 14px;font-size:16px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);margin-top:8px;overflow-wrap:anywhere}
 button:disabled{opacity:.55;cursor:default}
 #card{background:var(--paper);border-radius:16px;padding:28px 20px;margin:18px 0 6px;min-height:270px;display:flex;flex-direction:column;justify-content:center;text-align:center;box-shadow:8px 8px 0 var(--ink)}
@@ -76,7 +80,9 @@ button:disabled{opacity:.55;cursor:default}
 <label for="topic">Eure Rubrik</label>
 <input id="topic" maxlength="60" autocomplete="off" placeholder="z. B. Sport oder Bildung">
 <div id="saved"></div>
+<button class="alt" id="undo" hidden>Löschen rückgängig machen</button>
 <button class="alt" id="fetch">100 Begriffe auswählen</button>
+<button class="alt" id="wipe" hidden>Alle eigenen Rubriken löschen</button>
 <p id="msg" role="status"></p>
 </div>
 </fieldset>
@@ -98,6 +104,7 @@ button:disabled{opacity:.55;cursor:default}
 <fieldset><legend>Schwierigkeit</legend>
 <label class="c"><input type="checkbox" id="hint" checked>Imposter bekommen einen vagen Hinweis</label>
 </fieldset>
+<button class="alt" id="all" style="margin-top:28px">Alles zurücksetzen</button>
 </section>
 
 <section id="pass" hidden>
@@ -106,6 +113,7 @@ button:disabled{opacity:.55;cursor:default}
 <div id="card" aria-live="polite"></div>
 <button id="flip">Wort zeigen</button>
 <button class="alt" id="skip" hidden>Kenn ich nicht, neues Wort</button>
+<button class="alt home">Zurück zum Start</button>
 </section>
 
 <section id="talk" hidden>
@@ -115,6 +123,7 @@ button:disabled{opacity:.55;cursor:default}
 <div id="time" role="timer">5:00</div>
 <div class="row"><button class="alt" id="tick">Diskussion starten</button><button class="alt" id="plus">1 Minute mehr</button></div>
 <button id="solve">Imposter auflösen</button>
+<button class="alt home">Zurück zum Start</button>
 </section>
 
 <section id="end" hidden>
@@ -124,7 +133,7 @@ button:disabled{opacity:.55;cursor:default}
 <button id="show">Wort aufdecken</button>
 <div class="out" id="wbox" hidden>Das Wort war<b id="word"></b></div>
 <button id="again">Neue Runde</button>
-<button class="alt" id="back">Spieler oder Rubrik ändern</button>
+<button class="alt" id="back">Zurück zum Start</button>
 </section>
 </main>
 <script>
@@ -140,6 +149,7 @@ const Z=[["Leuchtturm","Küste"],["Regenschirm","Wetter"],["Kaffeemaschine","Mor
 const $=i=>document.getElementById(i);
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return Math.floor(a[0]/2**32*n)};
 let S={view:'setup',v:2,names:Array.from({length:8},(_,k)=>'Spieler '+(k+1)),cats:[1,1,1],hint:1,num:1,imps:[],free:0,topic:'',own:{},used:[],i:0,open:0,first:0,word:'',tip:'',left:300,shown:0},run=null,busy=false;
+const fresh0=structuredClone(S);
 const save=()=>{try{localStorage.setItem('imposter-de',JSON.stringify({v:2,names:S.names,cats:S.cats,hint:S.hint,num:S.num,free:S.free,topic:S.topic,own:S.own,used:S.used}))}catch(e){}};
 // aeltere gespeicherte Staende (leere Felder, mehrere Themen) uebernehmen
 const old=o=>{if(o.v===2)return o;const n=o.names||[];
@@ -148,10 +158,24 @@ const key=()=>'t:'+S.topic.trim().toLowerCase(),mine=()=>S.own[key()]?.words||[]
 const cat=()=>S.free?S.free===1?4:S.free:S.cats.every(Boolean)?3:S.cats.findIndex(Boolean);
 const list=k=>k===5?Z:k===4?mine():k===3?W.flat():W[k];
 const pool=()=>S.free?list(cat()):W.flatMap((l,k)=>S.cats[k]?l:[]),free=()=>pool().filter(w=>!S.used.includes(w[0]));
+// eigene Rubriken löschen, einmal rückgängig machbar
+let gone=null;
+function drop(ks){
+  gone={own:S.own,topic:S.topic};const cur=ks.includes(key());
+  S.own=Object.fromEntries(Object.entries(S.own).filter(([k])=>!ks.includes(k)));
+  if(cur)S.topic=$('topic').value='';
+  $('msg').textContent=ks.length>1?'Alle eigenen Rubriken sind gelöscht.':'„'+gone.own[ks[0]].name+'“ ist gelöscht.';save();rest()}
+// erst beim zweiten Tippen ausführen
+function twice(b,ask,fn){const t=b.textContent;let w=0;const off=()=>{clearTimeout(w);w=0;b.textContent=t};
+  b.onclick=()=>{if(!w){b.textContent=ask;w=setTimeout(off,4000);return}off();fn()}}
 function rest(){[0,1,2,3,4,5].forEach(k=>{const l=list(k);$('k'+k).checked=k===cat();$('k'+k).nextElementSibling.querySelector('small').textContent=k===4&&!l.length?'Rubrik eintragen, 100 Begriffe holen':(k===4?S.topic.trim()+': ':'')+'noch '+l.filter(w=>!S.used.includes(w[0])).length+' Begriffe'});
   $('own').hidden=S.free!==1;$('fetch').textContent=mine().length?'Weitere 100 Begriffe auswählen':'100 Begriffe auswählen';
   $('fetch').disabled=$('go').disabled=$('topic').disabled=busy;
-  $('saved').replaceChildren(...Object.entries(S.own).filter(([k])=>k!==key()).map(([,o])=>{const b=document.createElement('button');b.type='button';b.textContent=o.name;b.disabled=busy;b.onclick=()=>{S.topic=$('topic').value=o.name;$('msg').textContent='';save();rest()};return b}));
+const mk=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.disabled=busy;b.onclick=f;return b};
+  $('saved').replaceChildren(...Object.entries(S.own).map(([k,o])=>{
+    const e=document.createElement('div'),a=mk(o.name,()=>{S.topic=$('topic').value=o.name;$('msg').textContent='';save();rest()}),x=mk('✕',()=>drop([k]));
+    a.setAttribute('aria-pressed',k===key());x.setAttribute('aria-label','Rubrik '+o.name+' löschen');e.append(a,x);return e}));
+  $('undo').hidden=!gone;$('wipe').hidden=Object.keys(S.own).length<2;$('undo').disabled=$('wipe').disabled=busy;
   $('rest').textContent='Gespielte und unbekannte Wörter kommen nicht wieder.';$('reset').hidden=!S.used.length}
 const nm=k=>S.names[k].trim()||'Spieler '+(k+1);
 
@@ -220,7 +244,7 @@ async function pick(then){
   try{const x=await rubrik(name);found=x.words;art=x.title}catch(e){why='Wikipedia ist gerade nicht erreichbar. Prüft das Internet und versucht es noch einmal.'}
   const seen=new Set(have.map(x=>x.toLowerCase())),neu=found.filter(w=>{const l=w[0].toLowerCase();return !/\s/.test(l)&&!seen.has(l)&&seen.add(l)}).slice(0,100);
   busy=false;
-  if(neu.length>=10){S.own[k]={name,words:[...(S.own[k]?.words||[]),...neu]};save();rest();say(neu.length+' Begriffe zu „'+name+'“ sind bereit. Quelle: Wikipedia-Artikel „'+art+'“.');if(then&&S.view==='setup')start()}
+  if(neu.length>=10){gone=null;S.own[k]={name,words:[...(S.own[k]?.words||[]),...neu]};save();rest();say(neu.length+' Begriffe zu „'+name+'“ sind bereit. Quelle: Wikipedia-Artikel „'+art+'“.');if(then&&S.view==='setup')start()}
   else{rest();say(why||'Zu dieser Rubrik kamen zu wenige neue Begriffe. Probiert ein anderes Wort.')}
 }
 function start(fresh){
@@ -230,7 +254,7 @@ function start(fresh){
   $('err').textContent='';
   [S.word,S.tip]=f[rnd(f.length)];S.used.push(S.word);S.fresh=fresh===true?1:0;
   const a=S.names.map((_,k)=>k);S.imps=Array.from({length:many()},()=>a.splice(rnd(a.length),1)[0]).sort((x,y)=>x-y);S.first=rnd(S.names.length);
-  Object.assign(S,{view:'pass',i:0,open:0,left:300,shown:0});stop();save();draw();scrollTo(0,0);
+  Object.assign(S,{seen:0,view:'pass',i:0,open:0,left:300,shown:0});stop();save();draw();scrollTo(0,0);
 }
 $('go').onclick=$('again').onclick=()=>start();
 $('skip').onclick=()=>start(true);
@@ -247,12 +271,20 @@ $('names').addEventListener('input',()=>{prev=null;nl()});for(const b of['less',
 [0,1,2,3,4,5].forEach(k=>$('k'+k).onchange=()=>{S.free=k===4?1:k>4?k:0;if(k<4)S.cats=[0,1,2].map(j=>+(k===3||j===k));$('err').textContent='';save();rest()});
 [1,2,3].forEach(k=>$('n'+k).onchange=()=>{S.num=k;save();drawNum()});
 $('hint').onchange=e=>{S.hint=+e.target.checked;save()};
-$('flip').onclick=()=>{if(!S.open)S.open=1;else{S.open=0;if(++S.i>=S.names.length)S.view='talk'}draw()};
+$('flip').onclick=()=>{if(!S.open)S.open=S.seen=1;else{S.open=0;if(++S.i>=S.names.length)S.view='talk'}draw()};
 $('tick').onclick=()=>{if(run)stop();else if(S.left)run=setInterval(()=>{if(--S.left<=0){S.left=0;stop()}clock()},1000);clock()};
 $('plus').onclick=()=>{S.left+=60;clock()};
 $('solve').onclick=()=>{stop();S.view='end';draw()};
 $('show').onclick=()=>{S.shown=1;draw()};
-$('back').onclick=()=>{S.view='setup';draw();scrollTo(0,0)};
+const home=()=>{stop();
+  // Runde noch von niemandem gesehen: Wort zurück in den Topf
+  if(S.view==='pass'&&!S.i&&!S.open&&!S.seen)S.used=S.used.filter(w=>w!==S.word);
+  S.view='setup';S.open=0;save();draw();scrollTo(0,0)};
+$('back').onclick=home;
+document.querySelectorAll('.home').forEach(b=>twice(b,'Runde wirklich abbrechen?',home));
+$('undo').onclick=()=>{S.own={...gone.own,...S.own};S.topic=$('topic').value=gone.topic;gone=null;$('msg').textContent='';save();rest()};
+twice($('wipe'),'Wirklich alle löschen?',()=>drop(Object.keys(S.own)));
+twice($('all'),'Wirklich alles zurücksetzen?',()=>{if(busy)return;S=structuredClone(fresh0);gone=prev=null;nl();$('msg').textContent=$('err').textContent='';save();draw();scrollTo(0,0)});
 try{const o=JSON.parse(localStorage.getItem('imposter-de'));if(o&&Array.isArray(o.names)&&o.names.length>2)Object.assign(S,old(o))}catch(e){}
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 const boot=d=>{if(d&&d.view&&!d.imps)d={...d,imps:[d.imp||0]};if(d&&d.view)S={...S,...old(d),open:0};if(S.free===6)S.free=1;draw()};
