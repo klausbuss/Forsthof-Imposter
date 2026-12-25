@@ -180,7 +180,7 @@ function draw(){
   if(S.view==='end'){const m=S.imps.length>1;$('was').textContent=m?'Die Imposter waren':'Der Imposter war';$('imp').textContent=new Intl.ListFormat('de').format(S.imps.map(nm));$('guess').textContent=m?'Alle erwischt? Dann dürfen die Imposter jetzt gemeinsam einmal das Wort raten. Liegen sie richtig, gewinnen sie trotzdem.':'Erwischt? Dann darf der Imposter jetzt noch das Wort raten. Liegt er richtig, gewinnt er trotzdem.';$('word').textContent=S.shown?S.word:'';$('wbox').hidden=!S.shown;$('show').hidden=$('guess').hidden=!!S.shown}
 }
 // Eigene Rubriken ohne KI: passende Artikelnamen aus der deutschen Wikipedia
-const SKIP=new Set('Duden Latein Synonym Etymologie Webarchivierung Wikipedia Internet Deutschland Österreich Schweiz Europa Englisch Deutsch Begriff Wort Sprache Definition Plural Singular Region Institution Organisation Klassifikation Entlehnung'.split(' '));
+const SKIP=new Set('Wikisource Wikimedia Zeitschriftendatenbank Bavarikon Taxonomie Duden Latein Synonym Etymologie Webarchivierung Wikipedia Internet Deutschland Österreich Schweiz Europa Englisch Deutsch Begriff Wort Sprache Definition Plural Singular Region Institution Organisation Klassifikation Entlehnung'.split(' '));
 async function wiki(q){
   const r=await fetch('https://de.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:2,origin:'*',...q}));
   if(!r.ok)throw Error(r.status);return (await r.json()).query||{}}
@@ -189,16 +189,20 @@ async function rubrik(name){
   if(!p||p.missing||p.invalid||p.pageprops){
     const f=(await wiki({list:'search',srsearch:name,srlimit:5,srprop:''})).search||[],t=f.find(x=>x.title!==p?.title&&!/Begriffsklärung/.test(x.title));
     if(!t)return{title:'',words:[]};p={title:t.title}}
-  const [a,b]=await Promise.all([
-    wiki({generator:'links',titles:p.title,gplnamespace:0,gpllimit:500,redirects:1,prop:'links|info|coordinates',pltitles:p.title,pllimit:500,colimit:500}),
-    wiki({list:'search',srsearch:'morelike:'+p.title,srlimit:500,srprop:'size'})]);
-  const m=new Map(),top=name.toLowerCase(),put=(t,pts,size)=>{
+  // c: bekannte Artikel aus der Kategorie, a: Links im Artikel, b: ähnliche Artikel
+  const [a,b,c]=await Promise.all([
+    wiki({generator:'links',titles:p.title,gplnamespace:0,gpllimit:500,redirects:1,prop:'links|coordinates',pltitles:p.title,pllimit:500,colimit:500}),
+    wiki({list:'search',srsearch:'morelike:'+p.title,srlimit:500,srprop:''}),
+    wiki({list:'search',srsearch:'deepcat:"'+p.title+'"',srsort:'incoming_links_desc',srlimit:500,srprop:''}).catch(()=>({}))]);
+  const m=new Map(),top=name.toLowerCase(),orte=new Set(),put=(t,pts)=>{
+    if(/\((.*(Film|Album|Lied|Serie|Fernsehserie|Buch|Band|Zeitschrift|Roman|Begriffsklärung).*|\d{4})\)$/.test(t))return;
     const w=t.replace(/ \(.*\)$/,''),l=w.toLowerCase();
-    if(!/^[A-ZÄÖÜ][\p{L}-]{2,21}$/u.test(w)||!/\p{Ll}/u.test(w)||SKIP.has(w)||l===top||l===p.title.toLowerCase())return;
-    const o=m.get(w)||{w,s:0};if(!o.s)o.s=Math.log10((size||0)+100)*1.2-(l.includes(top)?1.5:0);o.s+=pts;m.set(w,o)};
-  for(const x of a.pages||[])if(!x.missing&&(p.coordinates||!x.coordinates))put(x.title,x.links?2:.5,x.length);
-  for(const x of b.search||[])put(x.title,1,x.size);
-  return{title:p.title,words:[...m.values()].sort((x,y)=>y.s-x.s).map(o=>[o.w,''])}}
+    if(!/^[A-ZÄÖÜ][\p{L}-]{2,21}$/u.test(w)||/\p{Lu}{2}/u.test(w)||/\p{Ll}\p{Lu}/u.test(w)||SKIP.has(w)||orte.has(w)||l===top||l===p.title.toLowerCase())return;
+    m.set(w,(m.get(w)||0)+pts)};
+  for(const x of a.pages||[])if(!x.missing){if(x.coordinates&&!p.coordinates)orte.add(x.title.replace(/ \(.*\)$/,''));else put(x.title,x.links?2:1.2)}
+  (c.search||[]).forEach((x,k)=>put(x.title,4-k/170));
+  (b.search||[]).forEach((x,k)=>put(x.title,.8-k/700));
+  return{title:p.title,words:[...m].sort((x,y)=>y[1]-x[1]).map(([w])=>[w,''])}}
 async function pick(then){
   if(busy)return;
   const name=S.topic.trim(),k=key(),say=t=>$('msg').textContent=t;
