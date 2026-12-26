@@ -1,20 +1,7 @@
 # Forsthof-Imposter
-Ein Imposter Game mit eigenen Gestaltungsoptionen 
 
-## Spielen
+Das Spiel ist umgezogen nach [Forsthof-Games](https://github.com/klausbuss/Forsthof-Games).
 
-Ein Handy wird herumgereicht, 3 bis 14 Personen. Alle sehen dasselbe geheime Wort, nur die Imposter nicht.
+Spielen: https://klausbuss.github.io/Forsthof-Games/imposter/
 
-- 300 Begriffe aus Kultur, Politik und Zeitgenössischen Themen, immer ein einzelnes Hauptwort
-- 100 Zufallsbegriffe aus dem Alltag
-- eigene Rubriken: Wort eintragen, das Spiel holt bis zu 100 Begriffe aus der deutschen Wikipedia
-- ein bis drei Imposter, Namen editierbar
-- gespielte Wörter kommen nicht wieder, unbekannte lassen sich ersetzen
-
-Alles steckt in `index.html`, ohne eigenen Server und ohne Tracking. Namen und Spielstand bleiben im Browser. Nur bei eigenen Rubriken fragt das Spiel die Wikipedia-Schnittstelle ab.
-
-Eingebettete Schrift: Familjen Grotesk, SIL Open Font License 1.1.
-
-## Mord im Forsthof
-
-Ein zweites Spiel im Ordner [`krimi`](krimi/): ein Krimi-Logikrätsel für eine Person. Spielen: https://klausbuss.github.io/Forsthof-Imposter/krimi/
+Die alten Adressen leiten dorthin weiter. Namen, Rubriken und Spielstände bleiben erhalten.
