@@ -14,3 +14,7 @@ Ein Handy wird herumgereicht, 3 bis 14 Personen. Alle sehen dasselbe geheime Wor
 Alles steckt in `index.html`, ohne eigenen Server und ohne Tracking. Namen und Spielstand bleiben im Browser. Nur bei eigenen Rubriken fragt das Spiel die Wikipedia-Schnittstelle ab.
 
 Eingebettete Schrift: Familjen Grotesk, SIL Open Font License 1.1.
+
+## Mord im Forsthof
+
+Ein zweites Spiel im Ordner [`krimi`](krimi/): ein Krimi-Logikrätsel für eine Person. Spielen: https://klausbuss.github.io/Forsthof-Imposter/krimi/
