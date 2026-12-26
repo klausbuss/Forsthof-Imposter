@@ -59,6 +59,9 @@ button:disabled{opacity:.55;cursor:default}
 #time{font-size:76px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;margin:18px 0 6px}
 .out{background:var(--paper);border-radius:16px;padding:20px;margin:16px 0;box-shadow:8px 8px 0 var(--ink)}
 .out b{display:block;font-size:34px;line-height:1.1;overflow-wrap:anywhere}
+#law{display:block;width:auto;min-height:44px;margin:14px auto 0;padding:8px 12px;background:none;color:var(--ink);font-size:14px;font-weight:500;text-decoration:underline}
+#legal h2{font-size:30px;margin-top:24px}
+#legal h3{font-size:18px;line-height:1.2;margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -105,6 +108,25 @@ button:disabled{opacity:.55;cursor:default}
 <label class="c"><input type="checkbox" id="hint" checked>Imposter bekommen einen vagen Hinweis</label>
 </fieldset>
 <button class="alt" id="all" style="margin-top:28px">Alles zurücksetzen</button>
+<button id="law">Impressum &amp; Datenschutz</button>
+</section>
+
+<section id="legal" hidden>
+<h2>Impressum</h2>
+<p>Klaus Jürgen Buß<br>Forsthof 1<br>19412 Kuhlen-Wendorf</p>
+<h3>Verantwortlich für den Inhalt</h3>
+<p>Klaus Jürgen Buß, Anschrift wie oben</p>
+<h2>Datenschutz</h2>
+<p>Verantwortlich ist die oben genannte Person.</p>
+<h3>Was das Spiel nicht tut</h3>
+<p>Keine Cookies, keine Analyse, keine Anmeldung. Namen, Einstellungen und Rubriken speichert nur euer Browser. „Alles zurücksetzen“ löscht sie.</p>
+<h3>Beim Aufruf</h3>
+<p>Der Server, der die Seite ausliefert, verarbeitet technisch nötige Daten wie IP-Adresse und Zeitpunkt, um die Seite anzuzeigen und vor Missbrauch zu schützen (Art. 6 Abs. 1 f DSGVO). Anbieter kann Daten auch in den USA verarbeiten.</p>
+<h3>Eigene Rubriken</h3>
+<p>Tragt ihr eine eigene Rubrik ein, geht dieses Wort an die deutsche Wikipedia. Sie sieht dabei auch die IP-Adresse.</p>
+<h3>Deine Rechte</h3>
+<p>Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
+<button class="alt" id="lback">Zurück zum Start</button>
 </section>
 
 <section id="pass" hidden>
@@ -196,7 +218,7 @@ function drawNames(){drawNum();
 function clock(){$('time').textContent=Math.floor(S.left/60)+':'+String(S.left%60).padStart(2,'0');$('tick').textContent=run?'Pause':S.left?'Diskussion starten':'Zeit ist um'}
 function stop(){clearInterval(run);run=null}
 function draw(){
-  for(const v of['setup','pass','talk','end'])$(v).hidden=S.view!==v;
+  for(const v of['setup','legal','pass','talk','end'])$(v).hidden=S.view!==v;
   if(S.view==='setup'){$('topic').value=S.topic;drawNames();rest();$('hint').checked=!!S.hint}
   if(S.view==='pass'){
     $('who').textContent=nm(S.i)+' ist dran';$('count').textContent=(S.fresh&&!S.i&&!S.open?'Das alte Wort ist gelöscht, es gibt ein neues und die Rollen sind neu ausgelost. Alle schauen noch einmal. ':'')+'Person '+(S.i+1)+' von '+S.names.length;
@@ -280,7 +302,8 @@ const home=()=>{stop();
   // Runde noch von niemandem gesehen: Wort zurück in den Topf
   if(S.view==='pass'&&!S.i&&!S.open&&!S.seen)S.used=S.used.filter(w=>w!==S.word);
   S.view='setup';S.open=0;save();draw();scrollTo(0,0)};
-$('back').onclick=home;
+$('back').onclick=$('lback').onclick=home;
+$('law').onclick=()=>{S.view='legal';draw();scrollTo(0,0)};
 document.querySelectorAll('.home').forEach(b=>twice(b,'Runde wirklich abbrechen?',home));
 $('undo').onclick=()=>{S.own={...gone.own,...S.own};S.topic=$('topic').value=gone.topic;gone=null;$('msg').textContent='';save();rest()};
 twice($('wipe'),'Wirklich alle löschen?',()=>drop(Object.keys(S.own)));
